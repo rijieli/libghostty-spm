@@ -62,6 +62,7 @@ final class TerminalSurfaceCoordinator {
     var scaleFactor: () -> Double = { 2.0 }
     var viewSize: () -> (width: Double, height: Double) = { (0, 0) }
     var platformSetup: ((inout ghostty_surface_config_s) -> Void)?
+    var onSurfaceCreated: (() -> Void)?
     var onMetricsUpdate: (() -> Void)?
     var onCellSizeDidChange: (() -> Void)?
     var onMouseShape: ((ghostty_action_mouse_shape_e) -> Void)?
@@ -137,6 +138,12 @@ final class TerminalSurfaceCoordinator {
     /// second time. The tick left out is owed (`owesWakeupFrame`) and
     /// runs once the scroll rests.
     var wakeupSkipsDraw: () -> Bool = { false }
+    /// When false (AppKit/macOS), Ghostty's own renderer thread + CVDisplayLink
+    /// drives normal rendering onto IOSurfaceLayer. Engine wakeups still drain
+    /// the app mailbox via `ghostty_app_tick`, but do not start a main-thread
+    /// DisplayLink or force synchronous `surface.refresh()`/`surface.draw()`
+    /// across every surface sharing the controller.
+    var drawsOnEngineWakeup = true
     private var owesWakeupFrame = false
 
     /// Running only while frames are owed. The engine's wakeups arrive at
@@ -165,13 +172,20 @@ final class TerminalSurfaceCoordinator {
             self?.handleCellSizeChange(width: width, height: height)
         }
         bridge.onRenderRequest = { [weak self] in
-            self?.requestImmediateTick()
+            guard let self else { return }
+            if self.drawsOnEngineWakeup {
+                self.requestImmediateTick()
+            } else {
+                self.onPostRender?()
+            }
         }
         bridge.onMouseShape = { [weak self] shape in
             self?.onMouseShape?(shape)
         }
         bridge.onConfigChange = { [weak self] in
-            self?.reloadFontSizeConfiguration()
+            guard let self else { return }
+            self.reloadFontSizeConfiguration()
+            self.requestImmediateTick()
         }
     }
 
@@ -273,6 +287,7 @@ final class TerminalSurfaceCoordinator {
         let newSurface = TerminalSurface(rawSurface)
         surface = newSurface
         surfaceSession = configuration.inMemorySession
+        onSurfaceCreated?()
         newSurface.setOcclusion(effectiveSurfaceVisible)
         // Wakeups must keep draining while the surface is merely occluded:
         // the app mailbox (titles, pwd, bell, child-exit) only empties in
@@ -287,7 +302,8 @@ final class TerminalSurfaceCoordinator {
                 return isApplicationActive && isAttached()
             },
             onWakeup: { [weak self] in
-                self?.requestWakeupTick()
+                guard let self, self.drawsOnEngineWakeup else { return }
+                self.requestWakeupTick()
             },
         )
         TerminalDebugLog.log(.lifecycle, "surface rebuild succeeded")

@@ -13,7 +13,6 @@
     @MainActor
     open class AppTerminalView: NSView {
         let core = TerminalSurfaceCoordinator()
-        var metalLayer: CAMetalLayer?
         var inputHandler: TerminalKeyEventHandler?
 
         // Grouped view state, one struct per concern — same convention as
@@ -68,19 +67,10 @@
         }
 
         func commonInit() {
-            wantsLayer = true
-
-            let metal = CAMetalLayer()
-            metal.device = MTLCreateSystemDefaultDevice()
-            metal.pixelFormat = .bgra8Unorm
-            metal.framebufferOnly = true
-            metal.contentsScale = NSScreen.main?.backingScaleFactor ?? 2.0
-            metal.isOpaque = false
-            metal.backgroundColor = NSColor.clear.cgColor
-            layer = metal
-            metalLayer = metal
-            layer?.backgroundColor = NSColor.clear.cgColor
-
+            // Do not set `wantsLayer = true` here: Ghostty's Metal backend
+            // (`Metal.zig`) assigns `IOSurfaceLayer` to `self.layer` *before*
+            // setting `wantsLayer = true` so AppKit makes this a layer-hosting
+            // view rather than a layer-backed one.
             inputHandler = TerminalKeyEventHandler(view: self)
             setupTrackingArea()
             setupDropInput()
@@ -88,6 +78,7 @@
 
             core.isAttached = { [weak self] in self?.window != nil }
             core.displayLinkContext = .view(self)
+            core.drawsOnEngineWakeup = false
             core.wakeupSkipsDraw = { [weak self] in
                 self?.directTouchIsScrolling ?? false
             }
@@ -106,6 +97,9 @@
                         nsview: Unmanaged.passUnretained(self).toOpaque(),
                     ),
                 )
+            }
+            core.onSurfaceCreated = { [weak self] in
+                self?.syncDisplayID()
             }
             core.onMetricsUpdate = { [weak self] in
                 self?.updateMetalLayerMetrics()

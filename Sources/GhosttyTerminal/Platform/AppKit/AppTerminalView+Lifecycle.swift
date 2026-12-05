@@ -72,6 +72,7 @@
                 } else {
                     core.synchronizeMetrics()
                 }
+                syncDisplayID()
                 updateMetalLayerMetrics()
                 updateColorScheme()
                 core.requestImmediateTick()
@@ -172,9 +173,17 @@
 
         private func syncScreenMetrics() {
             guard window != nil else { return }
+            syncDisplayID()
             updateMetalLayerMetrics()
             core.synchronizeMetrics()
             core.requestImmediateTick()
+        }
+
+        func syncDisplayID() {
+            guard let screen = window?.screen,
+                  let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+            else { return }
+            surface?.setDisplayID(number.uint32Value)
         }
 
         /// The window's scale while it is on a screen. A window whose
@@ -257,15 +266,9 @@
         func updateMetalLayerMetrics() {
             guard bounds.width > 0, bounds.height > 0 else { return }
             let scale = core.scaleFactor()
-            // Write to the actually-attached backing layer (not just the
-            // cached `metalLayer` ivar). The render pipeline can swap
-            // `self.layer` to an IOSurfaceLayer for IOSurface-backed
-            // compositing; once that happens the cached CAMetalLayer
-            // reference is detached from the view tree and writes to its
-            // contentsScale are no-ops as far as what's visible. The
-            // observable symptom is text rendered at half size after the
-            // window crosses to a display with a different
-            // backingScaleFactor.
+            // Ghostty's Metal backend mounts an IOSurfaceLayer as `self.layer`.
+            // Keep its contentsScale matched to the window's backingScaleFactor
+            // so cross-display transitions never composite at the previous scale.
             layer?.contentsScale = scale
             if let metal = layer as? CAMetalLayer {
                 metal.drawableSize = CGSize(
@@ -273,22 +276,12 @@
                     height: bounds.height * scale,
                 )
             }
-            // Mirror to the cached ivar in case anything else still
-            // reads through it during a transitional layout pass.
-            metalLayer?.contentsScale = scale
-            metalLayer?.drawableSize = CGSize(
-                width: bounds.width * scale,
-                height: bounds.height * scale,
-            )
         }
 
         func enforceMetalLayerScale() {
             let scale = core.scaleFactor()
             if let layer, layer.contentsScale != scale {
                 layer.contentsScale = scale
-            }
-            if let metalLayer, metalLayer.contentsScale != scale {
-                metalLayer.contentsScale = scale
             }
         }
 

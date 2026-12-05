@@ -265,6 +265,14 @@ public final class TerminalSurface {
         ghostty_surface_set_content_scale(s, x, y)
     }
 
+    #if os(macOS)
+        func setDisplayID(_ displayID: UInt32) {
+            guard let s = surface else { return }
+            TerminalDebugLog.log(.metrics, "surface displayID=\(displayID)")
+            ghostty_surface_set_display_id(s, displayID)
+        }
+    #endif
+
     // MARK: - State
 
     func setFocus(_ focused: Bool) {

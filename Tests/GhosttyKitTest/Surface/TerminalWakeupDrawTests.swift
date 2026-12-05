@@ -107,4 +107,20 @@ struct TerminalWakeupDrawTests {
         coordinator.tick()
         #expect(renders == 0, "holding the link is not a frame to render")
     }
+
+    @Test
+    func `native display link mode skips main-thread display link on render requests`() {
+        let coordinator = TerminalSurfaceCoordinator()
+        var postRenders = 0
+        coordinator.isAttached = { true }
+        coordinator.drawsOnEngineWakeup = false
+        coordinator.onPostRender = { postRenders += 1 }
+        coordinator.tick()
+        coordinator.stopDisplayLink()
+        #expect(!coordinator.testHooks_displayLinkIsRunning)
+
+        coordinator.bridge.onRenderRequest?()
+        #expect(!coordinator.testHooks_displayLinkIsRunning)
+        #expect(postRenders == 2)
+    }
 }
