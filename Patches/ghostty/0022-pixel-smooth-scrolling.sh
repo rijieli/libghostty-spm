@@ -51,8 +51,8 @@ SOURCE_DIR="${1:?Usage: $0 <ghostty-source-dir>}"
 # no clipping, and are neither built nor tested here.
 #
 # Every edit is an exact anchor (Script/support/anchored_edit.py). Several
-# anchors sit in text 0010 and 0015 leave as upstream wrote it; the
-# renderer edits run after 0015's in generic.zig.
+# anchors sit in text 0015 leaves as upstream wrote it; the renderer
+# edits run after 0015's in generic.zig.
 # =============================================================================
 
 PYTHONPATH="$(cd "$(dirname "$0")/../../Script/support" && pwd)" python3 - "$SOURCE_DIR" <<'PY'

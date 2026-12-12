@@ -122,8 +122,6 @@ to move back.
   annotations in highway, simdutf, and `src/simd`, so a symbol newer than the
   deployment floor (`__libcpp_verbose_abort`) fails at compile time instead of
   in dyld at launch on iOS 15 / macOS 13.0–13.2.
-- `0010-fix-scroll-remainder-zeroing.patch` — `Surface.zig`: truncate the
-  scrolled row amount so the pending scroll remainder is not always zero.
 - `0011-replay-response-suppression.sh` —
   `ghostty_surface_write_buffer_replay`: feed reconstructed history through
   the parser with terminal protocol responses discarded at their origin.
@@ -341,7 +339,16 @@ to move back.
   the whole stack again for every target. OpenGL has no completion
   callback and is left alone.
 
-Dropped once upstream carried them: `0014-free-text-signature.patch`
+- `0090-program-status.patch` — forwards OSC 7501 program-status reports
+  from `termio/stream_handler.zig` through `GHOSTTY_ACTION_PROGRAM_STATUS`
+  and answers the protocol's support query. `apprt.surface.Message` owns a
+  copied payload until the apprt handles it; `Message.deinit()` releases it
+  when the surface has already closed, and `Surface.handleMessage` releases
+  it after the action callback.
+
+Dropped once upstream carried them: `0010-fix-scroll-remainder-zeroing.patch`
+(upstream `681c1baa4` keeps the scroll remainder through
+`ScrollAmount.accumulate`), `0014-free-text-signature.patch`
 (`ghostty_surface_free_text` taking the surface, upstream `4803d58b`). A
 patch that only "already applies" is a liability — the day its context
 moves, both the forward and the reverse check fail on a change we no

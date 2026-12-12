@@ -6,7 +6,7 @@ Maintenance notes, fork divergence summary, and recurring upstream sync checklis
 
 This repository tracks `Lakr233/libghostty-spm` (`upstream/main`) with a small rebaseable commit stack on top. GitHub Actions is disabled in repository settings so `.github/workflows/` remains untouched with zero diff against upstream.
 
-- **Ghostty pin & local build/test scripts (`Ghostty.ref`, `Script/build.sh`, `Script/test.sh`)**: Pin `Ghostty.ref` to a tagged `vt-*` release (`vt-1.0.2`, compatible with local Zig `0.17.0`) instead of tracking arbitrary `main` commits; reset/clean `References/ghostty-upstream` before `--ref` checkout in `Script/build.sh` so previously applied patches never block a rebuild; make `Script/test.sh` check available XCFramework slices so macOS-only local builds (`--platforms macos`) don't fail on unbuilt iOS/visionOS/Catalyst destinations.
+- **Ghostty pin & local build/test scripts (`Ghostty.ref`, `Script/build.sh`, `Script/test.sh`)**: Pin `Ghostty.ref` to a tagged `vt-*` release (`vt-1.1.0`, minimum Zig `0.17.0`) instead of tracking arbitrary `main` commits; reset/clean `References/ghostty-upstream` before `--ref` checkout in `Script/build.sh` so previously applied patches never block a rebuild; make `Script/test.sh` check available XCFramework slices so macOS-only local builds (`--platforms macos`) don't fail on unbuilt iOS/visionOS/Catalyst destinations.
 - **OSC 7501 Program Status (`Patches/ghostty/0090-program-status.patch`, `TerminalProgramStatus.swift`, callback hooks, tests)**: Ghostty's `libghostty-vt` parses OSC 7501, but the `libghostty` app runtime (`src/termio/stream_handler.zig`, `include/ghostty.h`) still ignores `.program_status`. Patch `0090` (high-numbered to avoid colliding with upstream patches) forwards OSC 7501 reports through `GHOSTTY_ACTION_PROGRAM_STATUS` and answers the support query; Swift exposes them via `TerminalSurfaceProgramStatusDelegate` / `TerminalSurfaceProgramStatusDetailsDelegate`.
 - **Themes (`Script/generate-themes.sh`, `Sources/GhosttyTheme/Themes/`)**: Upstream ships 485 themes from `iTerm2-Color-Schemes`. Added local archive support to `Script/generate-themes.sh` and synced 907 themes from Ghostty's theme bundle.
 - **AppKit `acceptsFirstResponder` isolation fix (`AppTerminalView+Lifecycle.swift`)**: Marks `acceptsFirstResponder` as `nonisolated` to avoid a Swift 6 main-actor isolation crash on macOS (still unfixed upstream).
@@ -14,9 +14,9 @@ This repository tracks `Lakr233/libghostty-spm` (`upstream/main`) with a small r
 
 ## Sync Upstream
 
-- Last check: 2026-11-27
+- Last check: 2026-12-12
 - Period: Monthly
-- Last result: Rebased onto `Lakr233/libghostty-spm` (`2.2.2026112401`), pinned Ghostty `vt-1.0.2` (`573c4a21e023`), and released `2.2.2026112701`.
+- Last result: Pinned Ghostty `vt-1.1.0` (`58deb5fb9250`), dropped the upstream-absorbed scroll-remainder patch, regenerated `0003` for zlib framedata, rebased `0090` for surface-message lifetime, and released `2.2.2026121201`.
 
 Steps:
 
