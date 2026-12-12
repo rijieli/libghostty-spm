@@ -65,8 +65,8 @@ let package = Package(
         ),
         .binaryTarget(
             name: "libghostty",
-            url: "https://github.com/rijieli/libghostty-spm/releases/download/upstream.573c4a21e023/GhosttyKit.xcframework.zip",
-            checksum: "818945dac3a2eb4049699fce748ad8e9cc12db65320665650e142f270b09685f"
+            url: "https://github.com/rijieli/libghostty-spm/releases/download/upstream.58deb5fb9250/GhosttyKit.xcframework.zip",
+            checksum: "12c527ae90fc45128a639104f8577e555c3a579ce610394c1d47dfcb6880ef71"
         ),
         .testTarget(
             name: "GhosttyKitTest",
