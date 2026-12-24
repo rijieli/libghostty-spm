@@ -339,6 +339,11 @@ to move back.
   the whole stack again for every target. OpenGL has no completion
   callback and is left alone.
 
+- `0024-live-environ.sh` — reads the current Darwin process environment
+  when the host changes it after `ghostty_init`. The I/O implementation
+  and temporary directory path use owned copies. `Script/test-environ.sh`
+  exercises configuration finalization after environment changes.
+
 - `0090-program-status.patch` — forwards OSC 7501 program-status reports
   from `termio/stream_handler.zig` through `GHOSTTY_ACTION_PROGRAM_STATUS`
   and answers the protocol's support query. `apprt.surface.Message` owns a

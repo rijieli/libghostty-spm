@@ -14,9 +14,10 @@ This repository tracks `Lakr233/libghostty-spm` (`upstream/main`) with a small r
 
 ## Sync Upstream
 
-- Last check: 2026-12-12
+- Last check: 2026-12-24
+- Selective backport from Lakr233/libghostty-spm 2.2.2026122401: environment fix and regression test (a2b14cd, fc01515). The full upstream sync is still pending. Keep `vt-1.1.0` and use `upstream.58deb5fb9250-2` for the next binary.
 - Period: Monthly
-- Last result: Pinned Ghostty `vt-1.1.0` (`58deb5fb9250`), dropped the upstream-absorbed scroll-remainder patch, regenerated `0003` for zlib framedata, rebased `0090` for surface-message lifetime, and released `2.2.2026121201`.
+- Previous release (2026-12-12): Pinned Ghostty `vt-1.1.0` (`58deb5fb9250`), dropped the upstream-absorbed scroll-remainder patch, regenerated `0003` for zlib framedata, rebased `0090` for surface-message lifetime, and released `2.2.2026121201`.
 
 Steps:
 
