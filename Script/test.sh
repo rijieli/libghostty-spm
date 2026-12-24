@@ -27,6 +27,7 @@ test_build() {
         -scheme "$scheme"
         -destination "$destination"
         -derivedDataPath "$DERIVED_DATA"
+        ARCHS=arm64
         build
     )
 
@@ -62,14 +63,14 @@ else
     echo "[*] binary target has no ios slice, skipping iOS destinations"
 fi
 
-if binary_target_has_slice ios-arm64_x86_64-simulator; then
+if binary_target_has_slice ios-arm64-simulator; then
     test_build "GhosttyKit" "generic/platform=iOS Simulator"
     test_build "GhosttyTerminal" "generic/platform=iOS Simulator"
 else
     echo "[*] binary target has no ios simulator slice, skipping iOS Simulator destinations"
 fi
 
-if binary_target_has_slice ios-arm64_x86_64-maccatalyst; then
+if binary_target_has_slice ios-arm64-maccatalyst; then
     test_build "GhosttyTerminal" "generic/platform=macOS,variant=Mac Catalyst"
 else
     echo "[*] binary target has no maccatalyst slice, skipping Mac Catalyst destination"

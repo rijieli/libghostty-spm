@@ -65,27 +65,19 @@ jobs:
         include:
           - target: aarch64-macos
             variant: macosx
-          - target: x86_64-macos
-            variant: macosx
           - target: aarch64-ios
             variant: iphoneos
           - target: aarch64-ios-simulator
             variant: iphonesimulator
             cpu: apple_a17
-          - target: x86_64-ios-simulator
-            variant: iphonesimulator
           - target: aarch64-maccatalyst
             variant: maccatalyst
             cpu: apple_a17
-          - target: x86_64-maccatalyst
-            variant: maccatalyst
           - target: aarch64-visionos
             variant: xros
           - target: aarch64-visionos-simulator
             variant: xrsimulator
             cpu: apple_a17
-          - target: x86_64-visionos-simulator
-            variant: xrsimulator
     steps:
       - name: Checkout
         uses: actions/checkout@v5

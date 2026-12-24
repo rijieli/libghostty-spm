@@ -113,19 +113,8 @@ for library in libraries:
             f"plist={sorted(declared_architectures)} archive={sorted(actual_architectures)}"
         )
 
-    expected_architectures = {
-        ("macos", None): {"arm64", "x86_64"},
-        ("ios", None): {"arm64"},
-        ("ios", "maccatalyst"): {"arm64", "x86_64"},
-        ("ios", "simulator"): {"arm64", "x86_64"},
-        ("xros", None): {"arm64"},
-        ("xros", "simulator"): {"arm64", "x86_64"},
-    }.get((platform, platform_variant))
-    if expected_architectures is not None and actual_architectures != expected_architectures:
-        raise SystemExit(
-            f"[!] {identifier} architectures must be {sorted(expected_architectures)}, "
-            f"got {sorted(actual_architectures)}"
-        )
+    if actual_architectures != {"arm64"}:
+        raise SystemExit(f"[!] {identifier} must contain only arm64, got {sorted(actual_architectures)}")
 
     # GNU libintl is LGPL; linked statically it would put a relinking
     # obligation on every host app (issue #88). Patch 0021 and -Di18n=false

@@ -6,6 +6,9 @@ Swift Package wrapping [Ghostty](https://ghostty.org)'s terminal emulator librar
 
 ## Platforms
 
+This fork distributes an arm64-only macOS XCFramework for Apple silicon.
+Build from source for the other platforms listed below.
+
 - macOS 13+
 - iOS 15+
 - Mac Catalyst 15+
@@ -313,8 +316,7 @@ The package downloads a pre-built XCFramework. To rebuild libghostty from the Gh
 into `References/ghostty-upstream`; `--ref` checks out a tag or commit there
 (`Ghostty.ref` is the commit the shipped asset was built from). It applies the
 patches in `Patches/ghostty/`, builds each platform group (`macos`, `ios`,
-`maccatalyst`, `visionos` by default; macOS, Catalyst, and simulator slices
-are arm64 and x86_64), assembles `BinaryTarget/GhosttyKit.xcframework` and
+`maccatalyst`, `visionos` by default; all slices are arm64 only), assembles `BinaryTarget/GhosttyKit.xcframework` and
 `build/GhosttyKit.xcframework.zip`, and runs `Script/test.sh` and `swift test`
 against the result unless `--skip-tests` is given. `Package.local.swift`
 points the binary target at that local `BinaryTarget/` build; `--download-url`

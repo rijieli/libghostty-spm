@@ -24,98 +24,39 @@ if [ ! -d "$SOURCE_DIR" ]; then
 fi
 
 build_variant() {
-    local variant_name="$1"
-    shift
-
-    local variant_dir="$OUTPUT_DIR/$variant_name"
-    local intermediate_dir="$OUTPUT_DIR/.intermediates/$variant_name"
-    local first_headers=
-    local libraries=()
-    local target_spec=
-    local target=
+    local variant_dir="$OUTPUT_DIR/$1"
+    local target="${2%%@*}"
     local cpu=
-
-    rm -rf "$variant_dir" "$intermediate_dir"
-    mkdir -p "$variant_dir/lib" "$variant_dir/include" "$intermediate_dir"
-
-    for target_spec in "$@"; do
-        target=${target_spec%%@*}
-        cpu=
-        if [ "$target_spec" != "$target" ]; then
-            cpu=${target_spec#*@}
-        fi
-
-        local target_dir="$intermediate_dir/$target"
-        if [ -n "$cpu" ]; then
-            env ZIG_CPU="$cpu" ./Script/build-ghostty.sh "$SOURCE_DIR" "$target" "$target_dir"
-        else
-            ./Script/build-ghostty.sh "$SOURCE_DIR" "$target" "$target_dir"
-        fi
-        libraries+=("$target_dir/lib/libghostty.a")
-        if [ -z "$first_headers" ]; then
-            first_headers="$target_dir/include"
-        else
-            ./Script/stage-source-notices.sh --compare \
-                "$first_headers/Licenses" "$target_dir/include/Licenses"
-        fi
-    done
-
-    if [ -z "$first_headers" ]; then
-        echo "[!] no libraries were built for variant: $variant_name"
-        exit 1
+    if [ "$target" != "$2" ]; then
+        cpu=${2#*@}
     fi
-
-    cp -R "$first_headers/." "$variant_dir/include/"
-
-    if [ "${#libraries[@]}" -eq 1 ]; then
-        cp "${libraries[0]}" "$variant_dir/lib/libghostty.a"
-    else
-        lipo -create "${libraries[@]}" -output "$variant_dir/lib/libghostty.a"
-    fi
-
-    echo "[*] assembled variant: $variant_name"
+    ZIG_CPU="$cpu" ./Script/build-ghostty.sh "$SOURCE_DIR" "$target" "$variant_dir"
 }
 
 mkdir -p "$OUTPUT_DIR"
 
 case "$PLATFORM_GROUP" in
     macos)
-        build_variant "macosx" \
-            "aarch64-macos" \
-            "x86_64-macos"
+        build_variant "macosx" "aarch64-macos"
         ;;
     ios)
-        build_variant "iphoneos" \
-            "aarch64-ios"
-        build_variant "iphonesimulator" \
-            "aarch64-ios-simulator@apple_a17" \
-            "x86_64-ios-simulator"
+        build_variant "iphoneos" "aarch64-ios"
+        build_variant "iphonesimulator" "aarch64-ios-simulator@apple_a17"
         ;;
     maccatalyst)
-        build_variant "maccatalyst" \
-            "aarch64-maccatalyst@apple_a17" \
-            "x86_64-maccatalyst"
+        build_variant "maccatalyst" "aarch64-maccatalyst@apple_a17"
         ;;
     tvos)
-        build_variant "appletvos" \
-            "aarch64-tvos"
-        build_variant "appletvsimulator" \
-            "aarch64-tvos-simulator@apple_a17" \
-            "x86_64-tvos-simulator"
+        build_variant "appletvos" "aarch64-tvos"
+        build_variant "appletvsimulator" "aarch64-tvos-simulator@apple_a17"
         ;;
     visionos)
-        build_variant "xros" \
-            "aarch64-visionos"
-        build_variant "xrsimulator" \
-            "aarch64-visionos-simulator@apple_a17" \
-            "x86_64-visionos-simulator"
+        build_variant "xros" "aarch64-visionos"
+        build_variant "xrsimulator" "aarch64-visionos-simulator@apple_a17"
         ;;
     watchos)
-        build_variant "watchos" \
-            "aarch64-watchos"
-        build_variant "watchsimulator" \
-            "aarch64-watchos-simulator@apple_a17" \
-            "x86_64-watchos-simulator"
+        build_variant "watchos" "aarch64-watchos"
+        build_variant "watchsimulator" "aarch64-watchos-simulator@apple_a17"
         ;;
     *)
         echo "[!] unknown platform group: $PLATFORM_GROUP. Expected one of: macos, ios, maccatalyst, tvos, visionos, watchos"
